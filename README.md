@@ -3,9 +3,13 @@
 Page **link-in-bio** de danwalex, servie par un **Cloudflare Worker** sur
 `link.danwalex.com` et `danwalex.com`.
 
-Liste groupée façon Réglages iOS : surfaces plates, séparateurs d'un pixel,
+Listes groupées façon Réglages iOS : surfaces plates, séparateurs d'un pixel,
 typographie du système. Clair et sombre suivent le réglage de l'appareil. Aucune
 ressource externe, aucune police à télécharger, aucun tracker.
+
+Deux sections : **Réseaux** (Twitch, X, Instagram, TikTok, GitHub) et **Contact**
+(prestations sur `presta@danwalex.com`, contact général sur `contact@danwalex.com`).
+La disponibilité pour des prestations est annoncée par une pastille dans l'en-tête.
 
 ## Structure
 
@@ -30,6 +34,10 @@ valeur affichée à droite. La couleur de la tuile vient de la classe
 ```css
 .row--twitch { --tile: #9146ff; }
 ```
+
+Chaque section a sa propre base de cadence (`.group--reseaux`, `.group--contact`)
+dans `style.css` : sans ça les lignes de la seconde démarreraient en même temps
+que celles de la première.
 
 Les marques noires (X, TikTok, GitHub) utilisent `--tile-neutral`, qui s'inverse
 avec le thème : une tuile grise sur fond noir tombe à 1,9:1 de contraste et
@@ -61,6 +69,13 @@ d'interaction (surlignage de ligne, chevron qui avance, bouton qui s'enfonce)
 sont en CSS pur — le JS ne fait que l'année et le partage.
 
 `prefers-reduced-motion: reduce` coupe tout.
+
+## Fond sombre
+
+Le thème sombre n'est pas en noir pur : le fond est un graphite `#15161a` et les
+cartes `#24252c`. L'écart de luminance entre les deux ne fait que 1,18:1, c'est
+donc le **liseré d'un pixel** qui détache la carte. En clair, c'est l'inverse :
+pas de liseré marqué, c'est l'ombre (`--lift`) qui fait le travail.
 
 ## Contrastes
 
