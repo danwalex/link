@@ -13,11 +13,14 @@
     "enabled": true
   }
 
-  // --- Domaine personnalisé ---------------------------------------------------
-  // Décommente et déploie pour brancher link.danwalex.com
-  // (le domaine danwalex.com doit déjà être sur ton compte Cloudflare).
+  // --- Domaines ---------------------------------------------------------------
+  // link.danwalex.com et danwalex.com sont déjà branchés sur ce Worker côté
+  // dashboard Cloudflare. Pour les gérer depuis ce fichier à la place, décommente
+  // le bloc ci-dessous (et retire les routes correspondantes du dashboard, sinon
+  // elles entrent en conflit).
   //
   // "routes": [
-  //   { "pattern": "link.danwalex.com", "custom_domain": true }
+  //   { "pattern": "link.danwalex.com", "custom_domain": true },
+  //   { "pattern": "danwalex.com", "custom_domain": true }
   // ]
 }
