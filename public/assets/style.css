@@ -1,55 +1,86 @@
 /* ============================================================
-   danwalex.com — feuille de style unique
-   Thème sombre assumé, aucune dépendance externe.
+   danwalex.com
+   Liste groupée façon Réglages iOS : surfaces plates, séparateurs
+   d'un pixel, typo système. Aucun dégradé décoratif, aucune police
+   à télécharger. Clair et sombre suivent le réglage du système.
    ============================================================ */
 
-@font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-  src: url("/assets/space-grotesk-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
+:root {
+  color-scheme: light dark;
+
+  /* --- Clair (valeurs système Apple) --- */
+  --ground: #f5f5f7;
+  --surface: #ffffff;
+  --text: #1d1d1f;
+  /* Les gris système d'Apple (#6e6e73 / #86868b) ne passent pas AA sur #f5f5f7
+     à 12-13 px : ces valeurs-ci sont recalculées pour tenir 4,5:1. */
+  --text-2: #5f6065;
+  --text-3: #6e6e73;
+  --hairline: rgba(0, 0, 0, 0.1);
+  --fill-hover: rgba(0, 0, 0, 0.032);
+  --fill-press: rgba(0, 0, 0, 0.065);
+  --accent: #005bb8;
+  --tile-neutral: #1d1d1f;
+  --tile-ink: #ffffff;
+  --avatar: #e8e8ed;
+  --lift: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.14);
+
+  /* --- Typo : celle du système. Sur ton Mac et ton iPhone c'est SF Pro. --- */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+
+  /* --- Mouvement ---
+     --spring est un vrai ressort amorti (ζ=0,78) échantillonné en 26 points :
+     il dépasse de 2 % puis se pose. Pas une courbe de Bézier qui l'imite.
+     --ease est la courbe des feuilles iOS. */
+  --spring: linear(
+    0, 0.05, 0.1662, 0.3103, 0.4575, 0.5931, 0.7093, 0.8037, 0.8768, 0.9306,
+    0.9683, 0.9932, 1.0084, 1.0164, 1.0196, 1.0197, 1.0179, 1.0152, 1.0123,
+    1.0094, 1.0069, 1.0048, 1.0031, 1.0019, 1.001, 1.0004, 1
+  );
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --fast: 150ms;
 }
 
-:root {
-  color-scheme: dark;
+/* Sombre : par réglage système, ou forcé via data-theme (utilisé par l'aperçu) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #000000;
+    --surface: #1c1c1e;
+    --text: #f5f5f7;
+    --text-2: #98989d;
+    --text-3: #8e8e93;
+    --hairline: rgba(255, 255, 255, 0.13);
+    --fill-hover: rgba(255, 255, 255, 0.055);
+    --fill-press: rgba(255, 255, 255, 0.1);
+    --accent: #2997ff;
+    /* Sur fond sombre une tuile grise disparaît (1,9:1) : les marques
+       noires (X, TikTok, GitHub) s'inversent, comme leurs vraies icônes. */
+    --tile-neutral: #f5f5f7;
+    --tile-ink: #1d1d1f;
+    --avatar: #2c2c2e;
+    --lift: none;
+  }
+}
 
-  /* Surfaces & texte */
-  --bg: #06070c;
-  /* Verre teinté SOMBRE, pas blanc : au-dessus des halos il fait baisser la
-     luminance du fond au lieu de l'augmenter, donc le texte reste lisible
-     partout. Le reflet blanc du dessus suffit à détacher la carte. */
-  --glass: rgba(10, 11, 18, 0.55);
-  --glass-hi: rgba(16, 18, 30, 0.68);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-hi: rgba(255, 255, 255, 0.2);
-  --text: #f4f6fa;
-  --text-soft: #c7cede;
-  --text-muted: #aab3c9;
-
-  /* Marque */
-  --brand-1: #2563eb;
-  --brand-2: #7c3aed;
-  --brand-3: #ec4899;
-  --focus: #a78bfa;
-
-  /* Une face mono système pour les éléments « techniques » : zéro octet de plus. */
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
-    "Liberation Mono", monospace;
-
-  /* Rythme */
-  --maxw: 468px;
-  --radius: 18px;
-  --radius-sm: 14px;
-  --radius-pill: 999px;
-
-  /* Mouvement : une seule paire de courbes pour toute la page */
-  --dur: 220ms;
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+:root[data-theme="dark"] {
+  --ground: #000000;
+  --surface: #1c1c1e;
+  --text: #f5f5f7;
+  --text-2: #98989d;
+  --text-3: #8e8e93;
+  --hairline: rgba(255, 255, 255, 0.13);
+  --fill-hover: rgba(255, 255, 255, 0.055);
+  --fill-press: rgba(255, 255, 255, 0.1);
+  --accent: #2997ff;
+  --tile-neutral: #f5f5f7;
+  --tile-ink: #1d1d1f;
+  --avatar: #2c2c2e;
+  --lift: none;
 }
 
 *,
@@ -58,119 +89,21 @@
 
 * { margin: 0; padding: 0; }
 
-html {
-  overflow-x: hidden;
-  -webkit-text-size-adjust: 100%;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-  position: relative;
   min-height: 100dvh;
   display: flex;
   justify-content: center;
-  padding: clamp(28px, 7vh, 64px) 20px calc(32px + env(safe-area-inset-bottom));
-  background-color: var(--bg);
+  padding: clamp(40px, 9vh, 84px) 20px calc(40px + env(safe-area-inset-bottom));
+  background-color: var(--ground);
   color: var(--text);
-  font-family: "Space Grotesk", ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 1.55;
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
-}
-
-/* ============================================================
-   Décor — tout est empilé dans .backdrop, jamais en z-index négatif
-   ============================================================ */
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Halos qui dérivent lentement */
-.backdrop__blob {
-  position: absolute;
-  width: 58vmax;
-  height: 58vmax;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.34;
-  will-change: transform;
-}
-
-.backdrop__blob--1 {
-  top: -26vmax;
-  left: -18vmax;
-  background: var(--brand-1);
-  animation: drift-a 26s var(--ease) infinite alternate;
-}
-
-.backdrop__blob--2 {
-  top: -14vmax;
-  right: -22vmax;
-  background: var(--brand-2);
-  animation: drift-b 31s var(--ease) infinite alternate;
-}
-
-.backdrop__blob--3 {
-  bottom: -34vmax;
-  left: 8vmax;
-  background: var(--brand-3);
-  opacity: 0.24;
-  animation: drift-c 36s var(--ease) infinite alternate;
-}
-
-/* Lueur qui suit le curseur, avec un léger retard : app.js pose --gx / --gy,
-   la transition sur transform fait le reste. */
-.backdrop__glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 860px;
-  height: 860px;
-  margin: -430px 0 0 -430px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.18), transparent 66%);
-  transform: translate3d(var(--gx, 50vw), var(--gy, 14vh), 0);
-  transition: transform 420ms var(--ease), opacity 400ms var(--ease);
-  will-change: transform;
-}
-
-/* Grille fine + vignette, en deux couches sur le même élément */
-.backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
-  background-size: 46px 46px;
-  mask-image: radial-gradient(ellipse 78% 55% at 50% 10%, #000 32%, transparent 100%);
-}
-
-/* Grain : casse le côté « dégradé plastique » */
-.backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Assombrit les bords pour garder le texte lisible */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    /* calme la zone derrière le profil, là où les deux halos se superposent */
-    radial-gradient(ellipse 62% 46% at 50% 6%, rgba(0, 0, 0, 0.34), transparent 72%),
-    radial-gradient(ellipse 125% 88% at 50% 0%, transparent 40%, rgba(0, 0, 0, 0.62) 100%);
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* ============================================================
@@ -184,34 +117,25 @@ body::after {
   overflow: hidden;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .skip {
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 50%;
-  z-index: 10;
-  transform: translate(-50%, -140%);
-  padding: 10px 16px;
-  border: 1px solid var(--border-hi);
-  border-radius: var(--radius-pill);
-  background: #12141d;
+  z-index: 30;
+  transform: translate(-50%, -160%);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.3);
   color: var(--text);
-  font-size: 14px;
+  font-size: 15px;
   text-decoration: none;
-  transition: transform var(--dur) var(--ease);
+  transition: transform var(--fast) var(--ease);
 }
 
 .skip:focus-visible {
   transform: translate(-50%, 0);
-  outline: 2px solid var(--focus);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -219,449 +143,289 @@ body::after {
    Colonne
    ============================================================ */
 
-.wrap {
-  position: relative;
-  z-index: 1;
+.page {
   width: 100%;
-  max-width: var(--maxw);
+  max-width: 420px;
+}
+
+/* ============================================================
+   En-tête
+   ============================================================ */
+
+.hero {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
 }
 
-/* ============================================================
-   Profil
-   ============================================================ */
-
-.profile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 .avatar {
-  position: relative;
-  width: 106px;
-  height: 106px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 22px;
-  animation: pop 700ms var(--ease-out) both;
-}
-
-/* Halo qui respire, posé avant l'anneau pour rester dessous */
-.avatar__aura {
-  position: absolute;
-  inset: -24%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.4), transparent 62%);
-  filter: blur(14px);
-  animation: breathe 7s var(--ease) infinite;
-}
-
-.avatar__ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--brand-1),
-    var(--brand-2),
-    var(--brand-3),
-    var(--brand-1)
-  );
-  animation: spin 9s linear infinite;
-  will-change: transform;
-}
-
-.avatar__disc {
-  position: relative;
-  width: calc(100% - 7px);
-  height: calc(100% - 7px);
+  width: 84px;
+  height: 84px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 26%, #1a1e2d, #0a0c13 70%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.avatar__mark {
-  font-size: 46px;
-  font-weight: 700;
+  background: var(--avatar);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 37px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: -0.04em;
-  background: linear-gradient(135deg, #7fb0ff, #b79cff 55%, #ff8fc5);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  letter-spacing: -0.045em;
+  animation: pop 640ms var(--spring) both;
 }
 
-.avatar__status {
-  position: absolute;
-  right: 5px;
-  bottom: 5px;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--bg);
+.hero__name {
+  margin-top: 20px;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 8.5vw, 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  animation: rise 560ms var(--spring) 70ms both;
 }
 
-.avatar__dot {
-  position: relative;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #22c55e;
-}
-
-.avatar__dot::after {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: 50%;
-  border: 1.5px solid #22c55e;
-  animation: pulse 2.6s var(--ease) infinite;
-}
-
-.name {
-  font-size: clamp(31px, 8vw, 38px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  animation: enter 620ms var(--ease-out) 80ms both;
-}
-
-.handle {
-  margin-top: 4px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  animation: enter 620ms var(--ease-out) 130ms both;
-}
-
-.bio {
-  margin-top: 15px;
-  max-width: 32ch;
-  color: var(--text-soft);
+.hero__handle {
+  margin-top: 3px;
+  color: var(--text-2);
   font-size: 15px;
-  text-wrap: balance;
-  animation: enter 620ms var(--ease-out) 180ms both;
+  animation: rise 560ms var(--spring) 120ms both;
 }
 
-.tags {
-  margin-top: 17px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  list-style: none;
-  animation: enter 620ms var(--ease-out) 230ms both;
+.hero__bio {
+  margin-top: 15px;
+  max-width: 27ch;
+  font-size: 17px;
+  text-wrap: pretty;
+  animation: rise 560ms var(--spring) 170ms both;
 }
 
-.tags li {
-  padding: 5px 11px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+.hero__meta {
+  margin-top: 11px;
+  color: var(--text-3);
+  font-size: 13px;
+  letter-spacing: 0;
+  animation: rise 560ms var(--spring) 220ms both;
 }
 
 /* ============================================================
-   Liens
+   Liste groupée
    ============================================================ */
 
-.links {
-  width: 100%;
-  margin-top: 36px;
+.group {
+  margin-top: 34px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  /* Les coins arrondis rognent le surlignage des lignes : pas besoin
+     d'arrondir chaque ligne individuellement. */
+  overflow: hidden;
+  animation: rise 560ms var(--spring) 270ms both;
 }
 
-.links ul {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  list-style: none;
-}
+.group ul { list-style: none; }
 
-.links li { animation: enter 620ms var(--ease-out) both; }
-
-.links li:nth-child(1) { animation-delay: 300ms; }
-.links li:nth-child(2) { animation-delay: 360ms; }
-.links li:nth-child(3) { animation-delay: 420ms; }
-.links li:nth-child(4) { animation-delay: 480ms; }
-.links li:nth-child(5) { animation-delay: 540ms; }
-.links li:nth-child(6) { animation-delay: 600ms; }
-.links li:nth-child(7) { animation-delay: 660ms; }
-.links li:nth-child(8) { animation-delay: 720ms; }
-
-.link {
-  --brand: var(--brand-2);
-  --lift: 0px;
-  --rx: 0deg;
-  --ry: 0deg;
+.row {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 68px;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  /* Verre : la couche haute capte la lumière, le fond laisse passer les halos */
-  background-color: var(--glass);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  gap: 12px;
+  min-height: 56px;
+  padding: 9px 14px 9px 12px;
   color: var(--text);
-  text-align: left;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transform: perspective(760px) rotateX(var(--rx)) rotateY(var(--ry))
-    translate3d(0, var(--lift), 0);
-  transition: transform 160ms var(--ease), background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition: background-color var(--fast) linear;
+  /* Les lignes n'apparaissent qu'en opacité : un translate ici les ferait
+     glisser à l'intérieur du bloc arrondi, ce qui se voit. */
+  animation: fade 420ms var(--ease) both;
 }
 
-/* Spotlight qui suit le pointeur dans la carte (coordonnées posées par app.js) */
-.link::before {
+.group li:nth-child(1) .row { animation-delay: 340ms; }
+.group li:nth-child(2) .row { animation-delay: 385ms; }
+.group li:nth-child(3) .row { animation-delay: 430ms; }
+.group li:nth-child(4) .row { animation-delay: 475ms; }
+.group li:nth-child(5) .row { animation-delay: 520ms; }
+.group li:nth-child(6) .row { animation-delay: 565ms; }
+.group li:nth-child(7) .row { animation-delay: 610ms; }
+.group li:nth-child(8) .row { animation-delay: 655ms; }
+
+/* Séparateur en retrait, aligné sur le libellé — comme dans Réglages */
+.group li + li .row::before {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    240px circle at var(--mx, 50%) var(--my, 50%),
-    color-mix(in oklab, var(--brand) 26%, transparent),
-    transparent 62%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms var(--ease);
+  top: 0;
+  left: 54px;
+  right: 0;
+  height: 1px;
+  background: var(--hairline);
 }
 
-.link:hover,
-.link:focus-visible {
-  --lift: -3px;
-  background-color: var(--glass-hi);
-  border-color: color-mix(in oklab, var(--brand) 46%, transparent);
-  box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--brand) 62%, transparent);
+@media (min-resolution: 2dppx) {
+  .group li + li .row::before { height: 0.5px; }
 }
 
-.link:hover::before,
-.link:focus-visible::before { opacity: 1; }
-
-.link:active { --lift: 0px; }
-
-.link:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 3px;
-}
-
-.link__icon {
-  position: relative;
-  width: 44px;
-  height: 44px;
+.row__tile {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
   display: grid;
   place-items: center;
-  border: 1px solid color-mix(in oklab, var(--brand) 26%, transparent);
-  border-radius: var(--radius-sm);
-  background: color-mix(in oklab, var(--brand) 15%, transparent);
-  color: var(--brand);
-  transition: background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  border-radius: 8px;
+  background-color: var(--tile, var(--accent));
+  color: var(--tile-fg, #ffffff);
 }
 
-.link:hover .link__icon {
-  transform: scale(1.06);
-  background: color-mix(in oklab, var(--brand) 26%, transparent);
-  border-color: color-mix(in oklab, var(--brand) 46%, transparent);
+.row__label {
+  flex: 0 0 auto;
+  font-size: 17px;
+  letter-spacing: -0.015em;
 }
 
-.link__text {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+.row__value {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 15px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.link__title {
-  font-size: 15.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.row__chevron {
+  flex: 0 0 auto;
+  color: var(--text-3);
+  transition: transform var(--fast) var(--ease);
 }
 
-.link__sub {
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
+@media (hover: hover) and (pointer: fine) {
+  .row:hover { background-color: var(--fill-hover); }
+  .row:hover .row__chevron { transform: translateX(2px); }
 }
 
-.link__go {
-  position: relative;
-  color: var(--text-muted);
-  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+.row:active { background-color: var(--fill-press); }
+
+.row:focus-visible {
+  background-color: var(--fill-hover);
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
 }
 
-.link:hover .link__go {
-  transform: translate(3px, -3px);
-  color: var(--text);
-}
+/* Couleur de tuile par plateforme. Les marques noires passent sur le neutre
+   du thème, sinon la tuile disparaît sur fond noir. */
+.row--twitch    { --tile: #9146ff; }
+.row--discord   { --tile: #5865f2; }
+.row--instagram { --tile: #e1306c; }
+.row--x         { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
+.row--tiktok    { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
+.row--github    { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
+.row--mail      { --tile: var(--accent); }
 
-/* Accents par plateforme */
-.link--discord   { --brand: #5865f2; }
-.link--x         { --brand: #e7e9ea; }
-.link--instagram { --brand: #e1306c; }
-.link--twitch    { --brand: #9146ff; }
-.link--tiktok    { --brand: #25f4ee; }
-.link--github    { --brand: #c9d1d9; }
-.link--mail      { --brand: #8b5cf6; }
-
-.link--instagram .link__icon {
-  background-image: linear-gradient(
-    135deg,
-    rgba(131, 58, 180, 0.3),
-    rgba(225, 48, 108, 0.3) 55%,
-    rgba(252, 175, 69, 0.3)
-  );
+.row--instagram .row__tile {
+  background-image: linear-gradient(135deg, #f9ce34, #ee2a7b 55%, #6228d7);
 }
 
 /* ============================================================
-   Actions
+   Bouton
    ============================================================ */
 
-.actions { animation: enter 620ms var(--ease-out) 700ms both; }
+.actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+  animation: rise 560ms var(--spring) 680ms both;
+}
 
-.btn {
+.button {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 7px;
   min-height: 44px;
-  margin-top: 28px;
   padding: 0 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  /* Même recette que les cartes : verre sombre + reflet, sinon le bouton
-     disparaît sur les zones non éclairées. */
-  background-color: var(--glass);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--text-soft);
+  border: none;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), color var(--dur) var(--ease),
-    transform 120ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--fast) var(--ease),
+    background-color var(--fast) linear;
 }
 
-.btn:hover {
-  background-color: var(--glass-hi);
-  border-color: var(--border-hi);
-  color: var(--text);
+.button:hover {
+  background-color: color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.btn:active { transform: scale(0.97); }
+.button:active { transform: scale(0.96); }
 
-.btn:focus-visible {
-  outline: 2px solid var(--focus);
+.button:focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-
-.btn svg { transition: transform var(--dur) var(--ease); }
-.btn:hover svg { transform: translateY(-2px); }
 
 /* ============================================================
    Pied
    ============================================================ */
 
-.foot {
-  margin-top: 36px;
-  color: var(--text-muted);
-  font-family: var(--font-mono);
+.footer {
+  margin-top: 28px;
+  color: var(--text-3);
   font-size: 12px;
-  animation: enter 620ms var(--ease-out) 760ms both;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  animation: rise 560ms var(--spring) 740ms both;
 }
 
 /* ============================================================
-   Toast
+   Toast — inversé par rapport au fond, comme les retours iOS
    ============================================================ */
 
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(22px + env(safe-area-inset-bottom));
-  z-index: 20;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 40;
   max-width: calc(100vw - 40px);
   padding: 11px 18px;
-  border: 1px solid var(--border-hi);
-  border-radius: var(--radius-pill);
-  background: #14161f;
-  color: var(--text);
-  font-size: 13.5px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 14px;
   opacity: 0;
-  transform: translate(-50%, 14px);
+  transform: translate(-50%, 12px) scale(0.96);
   pointer-events: none;
-  transition: opacity 200ms var(--ease), transform 200ms var(--ease-out);
+  transition: opacity 180ms var(--ease), transform 440ms var(--spring);
 }
 
 .toast.is-visible {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translate(-50%, 0) scale(1);
 }
 
 /* ============================================================
-   Animations
+   Animations — toutes finissent sur « transform: none »
    ============================================================ */
 
-/* Les deux animations finissent sur « transform: none » et pas sur l'identité
-   écrite (translateY(0) / scale(1)) : avec fill-mode both, un transform résiduel
-   sur un ancêtre peut créer un backdrop root et neutraliser le backdrop-filter
-   des cartes. */
-@keyframes enter {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: none; }
-}
-
 @keyframes pop {
-  from { opacity: 0; transform: scale(0.86); }
+  from { opacity: 0; transform: scale(0.9); }
   to   { opacity: 1; transform: none; }
 }
 
-@keyframes drift-a {
-  to { transform: translate3d(9vmax, 7vmax, 0) scale(1.12); }
-}
-@keyframes drift-b {
-  to { transform: translate3d(-7vmax, 10vmax, 0) scale(1.08); }
-}
-@keyframes drift-c {
-  to { transform: translate3d(6vmax, -8vmax, 0) scale(1.15); }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes breathe {
-  0%, 100% { opacity: 0.55; transform: scale(0.94); }
-  50%      { opacity: 1;    transform: scale(1.06); }
-}
-
-@keyframes pulse {
-  0%   { opacity: 0.75; transform: scale(1); }
-  70%  { opacity: 0; transform: scale(1.9); }
-  100% { opacity: 0; transform: scale(1.9); }
+@keyframes fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 /* ============================================================
@@ -669,28 +433,12 @@ body::after {
    ============================================================ */
 
 @media (min-width: 600px) {
-  :root { --maxw: 492px; }
-  .avatar { width: 118px; height: 118px; }
-  .avatar__mark { font-size: 52px; }
-  .link { min-height: 72px; }
+  .page { max-width: 440px; }
+  .avatar { width: 92px; height: 92px; font-size: 40px; }
 }
 
 /* ============================================================
-   Pointeur grossier : ni tilt ni spotlight, juste un état pressé net
-   ============================================================ */
-
-@media (hover: none), (pointer: coarse) {
-  .link { transform: none; transition: background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease); }
-  .link:active {
-    background-color: var(--glass-hi);
-    border-color: color-mix(in oklab, var(--brand) 46%, transparent);
-  }
-  .backdrop__glow { opacity: 0; }
-}
-
-/* ============================================================
-   Mouvement réduit : tout se fige, rien ne disparaît
+   Mouvement réduit : plus rien ne bouge, tout reste lisible
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -700,9 +448,6 @@ body::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
-  .link { transform: none !important; }
-  .link:hover .link__icon,
-  .link:hover .link__go,
-  .btn:hover svg { transform: none; }
-  .backdrop__glow { opacity: 0; }
+  .row:hover .row__chevron,
+  .button:active { transform: none; }
 }

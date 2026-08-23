@@ -1,42 +1,73 @@
 # danwalex.link
 
-Page **link-in-bio** (style Linktree) de danwalex, servie par un **Cloudflare Worker**
-sur `link.danwalex.com` et `danwalex.com`.
+Page **link-in-bio** de danwalex, servie par un **Cloudflare Worker** sur
+`link.danwalex.com` et `danwalex.com`.
 
-Thème sombre, animée sobrement, responsive, accessible (contrastes AA, navigation
-clavier complète, `prefers-reduced-motion` respecté) et **sans aucune dépendance
-externe au chargement** : la police est auto-hébergée, il n'y a ni CDN ni tracker.
+Liste groupée façon Réglages iOS : surfaces plates, séparateurs d'un pixel,
+typographie du système. Clair et sombre suivent le réglage de l'appareil. Aucune
+ressource externe, aucune police à télécharger, aucun tracker.
 
 ## Structure
 
 ```
-public/index.html                        la page : profil, liste de liens, bouton partager
-public/assets/style.css                  thème, accents par plateforme, animations
-public/assets/app.js                     année dynamique + partage (Web Share API, sinon copie)
-public/assets/space-grotesk-latin.woff2  Space Grotesk variable, sous-ensemble latin (22 Ko)
-public/favicon.svg  public/robots.txt    annexes
-public/_headers                          en-têtes de sécurité et règles de cache
-src/index.js                             le Worker (point d'entrée, extensible)
-wrangler.jsonc                           config Cloudflare
+public/index.html        la page : en-tête, liste de liens, bouton partager
+public/assets/style.css  thème clair + sombre, animations, états d'interaction
+public/assets/app.js      année dynamique + partage (Web Share API, sinon copie)
+public/favicon.svg        monogramme, s'inverse selon le thème du navigateur
+public/robots.txt         annexe
+public/_headers           en-têtes de sécurité et règles de cache
+src/index.js              le Worker (point d'entrée, extensible)
+wrangler.jsonc            config Cloudflare
 ```
 
 ## Modifier les liens
 
-Tout est dans `public/index.html`, dans le bloc `<nav id="liens">` : un `<li>` par
-lien. Pour en ajouter un, copie un bloc existant et change `href`, le titre et le
-sous-titre. La couleur d'accent au survol vient de la classe `link--<marque>`,
-définie en bas de `public/assets/style.css` :
+Tout est dans `public/index.html`, dans le bloc `<nav id="liens">` : un `<li>`
+par ligne. Pour en ajouter une, copie un bloc et change `href`, le libellé et la
+valeur affichée à droite. La couleur de la tuile vient de la classe
+`row--<marque>`, en bas de `public/assets/style.css` :
 
 ```css
-.link--twitch { --brand: #9146ff; }
+.row--twitch { --tile: #9146ff; }
 ```
+
+Les marques noires (X, TikTok, GitHub) utilisent `--tile-neutral`, qui s'inverse
+avec le thème : une tuile grise sur fond noir tombe à 1,9:1 de contraste et
+disparaît.
 
 Les icônes sont les marques officielles ([simple-icons](https://simpleicons.org)),
 déclarées une seule fois en haut de `index.html` dans le `<svg class="sprite">`.
 
-> **À faire** : le lien Discord est commenté dans `index.html` — l'ancienne version
-> pointait vers un `discord.gg/ton-serveur` factice. Mets la vraie invitation et
-> décommente le bloc.
+> **À faire** : le lien Discord est commenté dans `index.html` — l'ancienne
+> version pointait vers un `discord.gg/ton-serveur` factice. Mets la vraie
+> invitation et décommente le bloc.
+
+## Typographie
+
+Pas de police embarquée : la pile commence par `-apple-system`, donc **SF Pro**
+sur Mac et iPhone, Segoe UI Variable sur Windows, Roboto sur Android. La page
+paraît native sur chaque plateforme et il n'y a rien à télécharger.
+
+## Animations
+
+L'entrée est une cascade : monogramme, nom, handle, bio, méta, liste, bouton,
+pied. La courbe `--spring` n'est pas une approximation de Bézier mais un vrai
+**ressort amorti** (ζ = 0,78) échantillonné en 26 points via `linear()` : il
+dépasse de 2 % puis se pose.
+
+Les lignes n'apparaissent qu'en opacité, jamais en translation : un `translate`
+les ferait glisser à l'intérieur du bloc arrondi, ce qui se voit. Les états
+d'interaction (surlignage de ligne, chevron qui avance, bouton qui s'enfonce)
+sont en CSS pur — le JS ne fait que l'année et le partage.
+
+`prefers-reduced-motion: reduce` coupe tout.
+
+## Contrastes
+
+Tous les couples texte/fond sont vérifiés au calcul, dans les deux thèmes, avec
+un minimum de 4,5:1 (texte) et 3:1 (tuiles, chevron). Attention si tu touches
+aux couleurs : les gris système d'Apple (`#6e6e73`, `#86868b`) **ne passent pas**
+AA sur `#f5f5f7` en 12-13 px — les valeurs du fichier sont recalculées pour ça.
 
 ## Développer en local
 
@@ -49,24 +80,28 @@ Wrangler 4 exige **Node 20+** (`nvm use 22`).
 
 ## Déployer
 
+Le Worker est relié à ce dépôt : un `git push` sur `main` suffit, Cloudflare
+construit et déploie. Attention, **toute branche poussée part en production** —
+ça se restreint dans *Workers → Settings → Build → non-production branches*.
+
+À la main :
+
 ```bash
-npx wrangler login   # une seule fois : connecte ton compte Cloudflare
+npx wrangler login   # une seule fois
 npm run deploy
 ```
 
-Si le Worker est relié à ce dépôt GitHub (*Workers → Settings → Build*), un simple
-`git push` sur `main` suffit : Cloudflare construit et déploie tout seul.
-
 ## En-têtes
 
-`public/_headers` applique une **CSP stricte** (`default-src 'none'`) : la page ne
-contient donc ni style ni script inline, tout passe par les fichiers de `assets/`.
-S'y ajoutent `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`,
-`Permissions-Policy`, `Cross-Origin-Opener-Policy` et un HSTS d'un an sur l'hôte
-(sans `includeSubDomains`).
+`public/_headers` applique une **CSP stricte** : `default-src 'none'`, et
+seulement `style-src`, `script-src` et `img-src` en `'self'`. Ni `font-src` ni
+`data:` puisque la page ne charge ni police ni image inline. S'y ajoutent
+`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`,
+`Cross-Origin-Opener-Policy` et un HSTS d'un an sur l'hôte.
 
-Le cache est réglé par type : HTML toujours revalidé, `assets/*` une heure, la
-police un an en `immutable`.
+Le cache est réglé par fichier : HTML toujours revalidé, CSS et JS une heure.
+Les règles sont volontairement disjointes — Cloudflare **cumule** les en-têtes
+de toutes les règles qui matchent au lieu de garder la plus précise.
 
 ## Image de partage (optionnel)
 

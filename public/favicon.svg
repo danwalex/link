@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="danwalex">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2563EB"/>
-      <stop offset="0.5" stop-color="#7C3AED"/>
-      <stop offset="1" stop-color="#EC4899"/>
-    </linearGradient>
-  </defs>
-  <rect width="100" height="100" rx="26" fill="url(#g)"/>
-  <text x="50" y="72" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="62" font-weight="900" fill="#fff">d</text>
+  <style>
+    .tile { fill: #1d1d1f; }
+    .mark { fill: #ffffff; }
+    /* Sur un navigateur en thème sombre, on inverse la tuile. */
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f5f5f7; }
+      .mark { fill: #1d1d1f; }
+    }
+  </style>
+  <rect class="tile" width="100" height="100" rx="23"/>
+  <text class="mark" x="50" y="72" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+        font-size="60" font-weight="600" letter-spacing="-3">d</text>
 </svg>
