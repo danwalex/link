@@ -13,9 +13,10 @@
   --surface: #ffffff;
   --text: #1d1d1f;
   /* Les gris système d'Apple (#6e6e73 / #86868b) ne passent pas AA sur #f5f5f7
-     à 12-13 px : ces valeurs-ci sont recalculées pour tenir 4,5:1. */
-  --text-2: #5f6065;
-  --text-3: #6e6e73;
+     à 12-13 px. Ces valeurs sont recalculées pour tenir 4,5:1 même quand une
+     lettre tombe sur un point de la trame de fond (4,8:1 dans ce cas). */
+  --text-2: #54555a;
+  --text-3: #5d5e63;
   --hairline: rgba(0, 0, 0, 0.1);
   --fill-hover: rgba(0, 0, 0, 0.032);
   --fill-press: rgba(0, 0, 0, 0.065);
@@ -23,6 +24,9 @@
   /* Teinte de tuile distincte de l'accent texte : en sombre, un glyphe blanc
      sur l'accent (#2997ff) ne tenait que 3,02:1, soit 0,7 % de marge. */
   --tile-accent: #005bb8;
+  /* Le badge est posé sur la CARTE, pas sur le fond : sa pastille teintée y est
+     plus claire qu'ailleurs. En sombre, l'accent dessus ne tenait que 4,25:1. */
+  --badge-fg: #005bb8;
   --tile-neutral: #1d1d1f;
   --tile-ink: #ffffff;
   --avatar: #e8e8ed;
@@ -32,10 +36,10 @@
   --ok: #248a3d;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  /* Points BLANCS en thème clair : un point sombre assombrit le fond sous le
-     texte et la méta 13 px tombait à 4,14:1. En éclaircissant, le contraste
-     monte (5,07:1) au lieu de baisser. */
-  --dot: rgba(255, 255, 255, 0.9);
+  --dot: rgba(0, 0, 0, 0.09);
+  /* Le balayage ÉCLAIRCIT en thème clair : il fait donc monter le contraste du
+     texte au lieu de le baisser. */
+  --sweep: rgba(255, 255, 255, 0.6);
   --lift: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.14);
 
   /* --- Typo : celle du système. Sur ton Mac et ton iPhone c'est SF Pro. --- */
@@ -75,6 +79,7 @@
     --fill-press: rgba(255, 255, 255, 0.1);
     --accent: #2997ff;
     --tile-accent: #1a7fe0;
+    --badge-fg: #7ab8ff;
     /* Sur fond sombre une tuile grise disparaît (1,9:1) : les marques
        noires (X, TikTok, GitHub) s'inversent, comme leurs vraies icônes. */
     --tile-neutral: #f5f5f7;
@@ -84,7 +89,8 @@
     --ok: #30d158;
     --tile-presta: #1e8e3e;
     --tile-status: #0f8b9e;
-    --dot: rgba(255, 255, 255, 0.07);
+    --dot: rgba(255, 255, 255, 0.1);
+    --sweep: rgba(255, 255, 255, 0.035);
     --lift: none;
   }
 }
@@ -100,6 +106,7 @@
   --fill-press: rgba(255, 255, 255, 0.1);
   --accent: #2997ff;
   --tile-accent: #1a7fe0;
+  --badge-fg: #7ab8ff;
   --tile-neutral: #f5f5f7;
   --tile-ink: #1d1d1f;
   --avatar: #2f3038;
@@ -107,7 +114,8 @@
   --ok: #30d158;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  --dot: rgba(255, 255, 255, 0.07);
+  --dot: rgba(255, 255, 255, 0.1);
+  --sweep: rgba(255, 255, 255, 0.035);
   --lift: none;
 }
 
@@ -146,29 +154,44 @@ body {
   pointer-events: none;
 }
 
-.bg__grid {
+.bg__dots {
   position: absolute;
   /* Déborde : la dérive ne doit jamais découvrir un bord vide. */
   inset: -60px;
   background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
-  background-size: 26px 26px;
-  /* La trame s'efface vers les bords pour ne pas cadrer la page. */
-  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 12%, transparent 82%);
-  mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 12%, transparent 82%);
+  /* Un seul pas de trame. Deux pas différents superposés faisaient du moiré,
+     ce qui se lit comme de la salissure et pas comme une texture. */
+  background-size: 28px 28px;
+  /* Fondu long vers les bords, pour qu'aucun contour d'ellipse ne se devine. */
+  -webkit-mask-image: radial-gradient(ellipse 120% 95% at 50% 30%, #000 5%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
+  mask-image: radial-gradient(ellipse 120% 95% at 50% 30%, #000 5%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
   /* Le déplacement vaut exactement une case : la boucle est invisible. */
-  animation: grid-drift 20s linear infinite;
+  animation: dots-drift 26s linear infinite;
   will-change: transform;
 }
 
-.bg__grid--slow {
-  background-size: 38px 38px;
-  animation: grid-drift-slow 31s linear infinite,
-    grid-breathe 14s ease-in-out infinite;
+/* Balayage lumineux qui traverse la trame, puis laisse respirer. */
+.bg__sweep {
+  position: absolute;
+  top: -60%;
+  left: -75%;
+  width: 85%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, var(--sweep), transparent);
+  filter: blur(30px);
+  opacity: 0;
+  animation: sweep 16s var(--ease) infinite;
+  will-change: transform, opacity;
 }
 
-@keyframes grid-drift      { to { transform: translate3d(26px, 26px, 0); } }
-@keyframes grid-drift-slow { to { transform: translate3d(-38px, 38px, 0); } }
-@keyframes grid-breathe    { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
+@keyframes dots-drift { to { transform: translate3d(28px, 28px, 0); } }
+
+@keyframes sweep {
+  0%        { transform: rotate(18deg) translate3d(0, 0, 0); opacity: 0; }
+  8%        { opacity: 1; }
+  46%       { opacity: 1; }
+  56%, 100% { transform: rotate(18deg) translate3d(285%, 0, 0); opacity: 0; }
+}
 
 /* ============================================================
    Utilitaires
@@ -458,6 +481,48 @@ a.row:focus-visible {
 
 /* Parcours : tuile ajourée pour ce qui est passé, tuile pleine pour l'actuel.
    La distinction ne repose pas que sur la couleur, les libellés disent « Ex- ». */
+/* Parcours : le NOM porte l'information, le rôle est secondaire. L'inverse
+   (rôle en gras, nom en gris à droite) enterrait la seule chose qui compte. */
+.row--info {
+  align-items: flex-start;
+  padding-top: 13px;
+  padding-bottom: 13px;
+}
+
+.row--info .row__tile { margin-top: 1px; }
+
+.row__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.row__name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.row__detail {
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.badge {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--badge-fg) 14%, transparent);
+  color: var(--badge-fg);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 .row--info .row__tile {
   background-color: transparent;
   border: 1px solid var(--hairline);
@@ -470,15 +535,6 @@ a.row:focus-visible {
   color: #ffffff;
 }
 
-/* Note de bas de section, comme sous une liste des Réglages */
-.note {
-  margin-top: 8px;
-  padding: 0 16px;
-  color: var(--text-3);
-  font-size: 13px;
-  line-height: 1.4;
-  animation: rise 560ms var(--spring) 390ms both;
-}
 
 /* Couleur de tuile par plateforme. Les marques noires passent sur le neutre
    du thème, sinon la tuile disparaît sur fond noir. */
