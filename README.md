@@ -11,11 +11,18 @@ Quatre sections : **Parcours** (rôles de modération et de sysadmin), **Réseau
 (prestations sur `presta@danwalex.com`, contact général sur `contact@danwalex.com`)
 et **Infra** (page de statut).
 
-Les lignes du Parcours sont des `<div>`, pas des `<a>` : elles n'ont ni chevron
-ni état de survol. Les styles interactifs visent `a.row` et non `.row`, pour que
-cette distinction tienne toute seule. La tuile est pleine pour un rôle en cours
-et ajourée pour un rôle passé — mais le libellé dit aussi « Ex- », la couleur
-n'est jamais le seul porteur de l'information. La disponibilité pour des prestations est annoncée
+Dans le Parcours, c'est le **nom** qui porte l'information (Vald, Joyca,
+OneBlock) et le rôle qui est secondaire, sur une seconde ligne. L'inverse — rôle
+en texte plein, nom en gris à droite — enterrait la seule chose qui compte et
+répétait « modérateur » d'une ligne à l'autre.
+
+Le rôle en cours porte un badge « Actuel » ; les autres l'annoncent en toutes
+lettres (« Ancienne modération », « Ancien sysadmin »). La tuile pleine ou
+ajourée ne fait que doubler l'information, elle ne la porte jamais seule.
+
+Ces lignes sont des `<div>`, pas des `<a>` : ni chevron, ni survol, ni curseur
+main. Les styles interactifs visent `a.row` et non `.row`, pour que la
+distinction tienne sans exception. La disponibilité pour des prestations est annoncée
 par une pastille à onde dans l'en-tête.
 
 > Le lien de statut pointe sur `uptime.danwalex.com` : **`status.danwalex.com` ne
@@ -69,18 +76,26 @@ paraît native sur chaque plateforme et il n'y a rien à télécharger.
 
 ## Fond animé
 
-Deux trames de points dérivent en continu à des vitesses et des tailles de maille
-différentes (26 px / 20 s et 38 px / 31 s), la seconde respirant en opacité. Le
-déplacement vaut exactement une maille, donc la boucle est invisible.
+Une seule trame de points (pas de 28 px) qui dérive en diagonale sur 26 s, plus
+un balayage lumineux qui la traverse toutes les 16 s puis laisse respirer. Le
+déplacement vaut exactement une case, donc la boucle est invisible.
 
-C'est volontairement une **texture** et pas un voile coloré : un dégradé de fond
-ferait bouger la luminance sous le texte. Mesuré, un voile même à 3 % faisait
-passer la méta 13 px sous 4,5:1 en thème clair, et en sombre il ramenait l'écart
-carte/fond de 1,18:1 à 1,05:1 — les cartes disparaissaient.
+Il y avait auparavant deux trames de pas différents (26 et 38 px) superposées :
+ça produisait du moiré, qui se lit comme de la salissure et pas comme une
+texture. Une seule trame, un seul pas.
 
-Les points sont **blancs dans les deux thèmes**. En clair, des points sombres
-assombrissaient le fond sous le texte (4,14:1) ; en éclaircissant, le contraste
-monte à 5,03:1 au lieu de baisser.
+C'est volontairement une **texture** et pas un voile coloré. Mesuré : un voile
+même à 3 % faisait passer la méta 13 px sous 4,5:1 en clair, et en sombre il
+ramenait l'écart carte/fond de 1,18:1 à 1,05:1 — les cartes disparaissaient.
+
+Les points sont sombres en clair et clairs en sombre, à une opacité qui les rend
+réellement visibles (1,22:1 et 1,31:1 par rapport au fond). C'est ce qui a imposé
+de descendre les gris du thème clair : avec `#6e6e73`, une lettre tombant sur un
+point tombait à 3,88:1. Avec `#5d5e63`, elle tient 4,86:1.
+
+Le balayage **éclaircit** dans les deux thèmes. En clair ça fait monter le
+contraste du texte ; en sombre il est dosé à 3,5 %, vérifié y compris cumulé
+avec un point de trame.
 
 ## Animations
 

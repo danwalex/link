@@ -43,12 +43,12 @@
   </defs>
 </svg>
 
-<!-- Fond : deux trames de points qui dérivent à des vitesses différentes.
-     Une texture, pas un voile coloré : un dégradé ferait bouger la luminance du
-     fond et casserait le contraste du petit texte (et l'écart carte/fond). -->
+<!-- Fond : une seule trame de points (deux pas différents faisaient du moiré)
+     qu'un balayage lumineux traverse lentement. Une texture, pas un voile
+     coloré : un dégradé ferait bouger la luminance sous le petit texte. -->
 <div class="bg" aria-hidden="true">
-  <span class="bg__grid"></span>
-  <span class="bg__grid bg__grid--slow"></span>
+  <span class="bg__dots"></span>
+  <span class="bg__sweep"></span>
 </div>
 
 <a class="skip" href="#reseaux">Aller aux liens</a>
@@ -75,27 +75,33 @@
       <li>
         <div class="row row--info row--now">
           <span class="row__tile"><svg width="17" height="17" aria-hidden="true"><use href="#i-shield"/></svg></span>
-          <span class="row__label">Modérateur</span>
-          <span class="row__value">Vald</span>
+          <span class="row__body">
+            <span class="row__name">Vald</span>
+            <span class="row__detail">Modération</span>
+          </span>
+          <span class="badge">Actuel</span>
         </div>
       </li>
       <li>
         <div class="row row--info">
           <span class="row__tile"><svg width="17" height="17" aria-hidden="true"><use href="#i-shield"/></svg></span>
-          <span class="row__label">Ex-modérateur</span>
-          <span class="row__value">Joyca, LeStream</span>
+          <span class="row__body">
+            <span class="row__name">Joyca · LeStream</span>
+            <span class="row__detail">Ancienne modération</span>
+          </span>
         </div>
       </li>
       <li>
         <div class="row row--info">
           <span class="row__tile"><svg width="17" height="17" aria-hidden="true"><use href="#i-server"/></svg></span>
-          <span class="row__label">Ex-sysadmin</span>
-          <span class="row__value">OneBlock by Zakary</span>
+          <span class="row__body">
+            <span class="row__name">OneBlock by Zakary</span>
+            <span class="row__detail">Ancien sysadmin · pic à 650 joueurs simultanés</span>
+          </span>
         </div>
       </li>
     </ul>
   </section>
-  <p class="note">Pic à 650 joueurs simultanés sur OneBlock.</p>
 
   <h2 class="section" id="reseaux">Réseaux</h2>
   <nav class="group group--reseaux" aria-labelledby="reseaux">
