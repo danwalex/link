@@ -20,6 +20,9 @@
   --fill-hover: rgba(0, 0, 0, 0.032);
   --fill-press: rgba(0, 0, 0, 0.065);
   --accent: #005bb8;
+  /* Teinte de tuile distincte de l'accent texte : en sombre, un glyphe blanc
+     sur l'accent (#2997ff) ne tenait que 3,02:1, soit 0,7 % de marge. */
+  --tile-accent: #005bb8;
   --tile-neutral: #1d1d1f;
   --tile-ink: #ffffff;
   --avatar: #e8e8ed;
@@ -71,6 +74,7 @@
     --fill-hover: rgba(255, 255, 255, 0.055);
     --fill-press: rgba(255, 255, 255, 0.1);
     --accent: #2997ff;
+    --tile-accent: #1a7fe0;
     /* Sur fond sombre une tuile grise disparaît (1,9:1) : les marques
        noires (X, TikTok, GitHub) s'inversent, comme leurs vraies icônes. */
     --tile-neutral: #f5f5f7;
@@ -95,6 +99,7 @@
   --fill-hover: rgba(255, 255, 255, 0.055);
   --fill-press: rgba(255, 255, 255, 0.1);
   --accent: #2997ff;
+  --tile-accent: #1a7fe0;
   --tile-neutral: #f5f5f7;
   --tile-ink: #1d1d1f;
   --avatar: #2f3038;
@@ -243,14 +248,14 @@ body {
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.028em;
-  animation: rise 560ms var(--spring) 70ms both;
+  animation: rise 560ms var(--spring) 60ms both;
 }
 
 .hero__handle {
   margin-top: 3px;
   color: var(--text-2);
   font-size: 15px;
-  animation: rise 560ms var(--spring) 120ms both;
+  animation: rise 560ms var(--spring) 105ms both;
 }
 
 .hero__bio {
@@ -258,7 +263,7 @@ body {
   max-width: 27ch;
   font-size: 17px;
   text-wrap: pretty;
-  animation: rise 560ms var(--spring) 170ms both;
+  animation: rise 560ms var(--spring) 150ms both;
 }
 
 .hero__meta {
@@ -266,7 +271,7 @@ body {
   color: var(--text-3);
   font-size: 13px;
   letter-spacing: 0;
-  animation: rise 560ms var(--spring) 220ms both;
+  animation: rise 560ms var(--spring) 195ms both;
 }
 
 .status {
@@ -280,7 +285,7 @@ body {
   background: var(--surface);
   color: var(--text-2);
   font-size: 13px;
-  animation: rise 560ms var(--spring) 265ms both;
+  animation: rise 560ms var(--spring) 235ms both;
 }
 
 .status__dot {
@@ -322,9 +327,10 @@ body {
   animation: rise 560ms var(--spring) both;
 }
 
-#reseaux { animation-delay: 300ms; }
-#contact { animation-delay: 520ms; }
-#infra   { animation-delay: 650ms; }
+#parcours { animation-delay: 250ms; }
+#reseaux  { animation-delay: 400ms; }
+#contact  { animation-delay: 590ms; }
+#infra    { animation-delay: 690ms; }
 
 /* ============================================================
    Liste groupée
@@ -352,7 +358,6 @@ body {
   padding: 9px 14px 9px 12px;
   color: var(--text);
   text-decoration: none;
-  cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition: background-color var(--fast) linear;
@@ -363,21 +368,26 @@ body {
 
 /* Deux sections : chaque groupe a sa propre base, sinon les lignes du second
    démarreraient en même temps que celles du premier. */
-.group--reseaux { animation-delay: 320ms; }
-.group--contact { animation-delay: 540ms; }
-.group--infra   { animation-delay: 670ms; }
+.group--parcours { animation-delay: 265ms; }
+.group--reseaux  { animation-delay: 415ms; }
+.group--contact  { animation-delay: 605ms; }
+.group--infra    { animation-delay: 705ms; }
 
-.group--reseaux li:nth-child(1) .row { animation-delay: 370ms; }
-.group--reseaux li:nth-child(2) .row { animation-delay: 410ms; }
-.group--reseaux li:nth-child(3) .row { animation-delay: 450ms; }
-.group--reseaux li:nth-child(4) .row { animation-delay: 490ms; }
-.group--reseaux li:nth-child(5) .row { animation-delay: 530ms; }
-.group--reseaux li:nth-child(6) .row { animation-delay: 570ms; }
+.group--parcours li:nth-child(1) .row { animation-delay: 300ms; }
+.group--parcours li:nth-child(2) .row { animation-delay: 330ms; }
+.group--parcours li:nth-child(3) .row { animation-delay: 360ms; }
 
-.group--contact li:nth-child(1) .row { animation-delay: 585ms; }
-.group--contact li:nth-child(2) .row { animation-delay: 625ms; }
+.group--reseaux li:nth-child(1) .row { animation-delay: 450ms; }
+.group--reseaux li:nth-child(2) .row { animation-delay: 480ms; }
+.group--reseaux li:nth-child(3) .row { animation-delay: 510ms; }
+.group--reseaux li:nth-child(4) .row { animation-delay: 540ms; }
+.group--reseaux li:nth-child(5) .row { animation-delay: 570ms; }
+.group--reseaux li:nth-child(6) .row { animation-delay: 600ms; }
 
-.group--infra li:nth-child(1) .row { animation-delay: 710ms; }
+.group--contact li:nth-child(1) .row { animation-delay: 640ms; }
+.group--contact li:nth-child(2) .row { animation-delay: 670ms; }
+
+.group--infra li:nth-child(1) .row { animation-delay: 740ms; }
 
 /* Séparateur en retrait, aligné sur le libellé — comme dans Réglages */
 .group li + li .row::before {
@@ -429,18 +439,45 @@ body {
   transition: transform var(--fast) var(--ease);
 }
 
+/* Seules les lignes cliquables réagissent : celles du parcours sont des <div>. */
+a.row { cursor: pointer; }
+
 @media (hover: hover) and (pointer: fine) {
-  .row:hover { background-color: var(--fill-hover); }
-  .row:hover .row__chevron { transform: translateX(2px); }
-  .row:hover .row__tile { transform: scale(1.06); }
+  a.row:hover { background-color: var(--fill-hover); }
+  a.row:hover .row__chevron { transform: translateX(2px); }
+  a.row:hover .row__tile { transform: scale(1.06); }
 }
 
-.row:active { background-color: var(--fill-press); }
+a.row:active { background-color: var(--fill-press); }
 
-.row:focus-visible {
+a.row:focus-visible {
   background-color: var(--fill-hover);
   outline: 2px solid var(--accent);
   outline-offset: -3px;
+}
+
+/* Parcours : tuile ajourée pour ce qui est passé, tuile pleine pour l'actuel.
+   La distinction ne repose pas que sur la couleur, les libellés disent « Ex- ». */
+.row--info .row__tile {
+  background-color: transparent;
+  border: 1px solid var(--hairline);
+  color: var(--text-3);
+}
+
+.row--now .row__tile {
+  background-color: var(--tile-accent);
+  border: none;
+  color: #ffffff;
+}
+
+/* Note de bas de section, comme sous une liste des Réglages */
+.note {
+  margin-top: 8px;
+  padding: 0 16px;
+  color: var(--text-3);
+  font-size: 13px;
+  line-height: 1.4;
+  animation: rise 560ms var(--spring) 390ms both;
 }
 
 /* Couleur de tuile par plateforme. Les marques noires passent sur le neutre
@@ -451,7 +488,7 @@ body {
 .row--x         { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
 .row--tiktok    { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
 .row--github    { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
-.row--mail      { --tile: var(--accent); }
+.row--mail      { --tile: var(--tile-accent); }
 .row--presta    { --tile: var(--tile-presta); }
 .row--status    { --tile: var(--tile-status); }
 
@@ -467,7 +504,7 @@ body {
   margin-top: 24px;
   display: flex;
   justify-content: center;
-  animation: rise 560ms var(--spring) 760ms both;
+  animation: rise 560ms var(--spring) 775ms both;
 }
 
 .button {
@@ -579,6 +616,7 @@ body {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
-  .row:hover .row__chevron,
+  a.row:hover .row__chevron,
+  a.row:hover .row__tile,
   .button:active { transform: none; }
 }
