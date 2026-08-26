@@ -7,9 +7,15 @@ Listes groupées façon Réglages iOS : surfaces plates, séparateurs d'un pixel
 typographie du système. Clair et sombre suivent le réglage de l'appareil. Aucune
 ressource externe, aucune police à télécharger, aucun tracker.
 
-Trois sections : **Réseaux** (Twitch, X, Instagram, TikTok, GitHub), **Contact**
+Quatre sections : **Parcours** (rôles de modération et de sysadmin), **Réseaux** (Twitch, X, Instagram, TikTok, GitHub), **Contact**
 (prestations sur `presta@danwalex.com`, contact général sur `contact@danwalex.com`)
-et **Infra** (page de statut). La disponibilité pour des prestations est annoncée
+et **Infra** (page de statut).
+
+Les lignes du Parcours sont des `<div>`, pas des `<a>` : elles n'ont ni chevron
+ni état de survol. Les styles interactifs visent `a.row` et non `.row`, pour que
+cette distinction tienne toute seule. La tuile est pleine pour un rôle en cours
+et ajourée pour un rôle passé — mais le libellé dit aussi « Ex- », la couleur
+n'est jamais le seul porteur de l'information. La disponibilité pour des prestations est annoncée
 par une pastille à onde dans l'en-tête.
 
 > Le lien de statut pointe sur `uptime.danwalex.com` : **`status.danwalex.com` ne
