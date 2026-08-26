@@ -43,12 +43,13 @@
   </defs>
 </svg>
 
-<!-- Fond : une seule trame de points (deux pas différents faisaient du moiré)
-     qu'un balayage lumineux traverse lentement. Une texture, pas un voile
-     coloré : un dégradé ferait bouger la luminance sous le petit texte. -->
+<!-- Fond : deux trames de MÊME pas, décalées d'un demi-pas, qui dérivent en sens
+     opposés ; la seconde respire, donc le champ se densifie et s'éclaircit.
+     Même pas = pas de moiré. Et la luminance du fond ne bouge jamais : seule la
+     trame vit, sinon le petit texte et les cartes perdent du contraste. -->
 <div class="bg" aria-hidden="true">
   <span class="bg__dots"></span>
-  <span class="bg__sweep"></span>
+  <span class="bg__dots bg__dots--offset"></span>
 </div>
 
 <a class="skip" href="#reseaux">Aller aux liens</a>

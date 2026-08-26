@@ -36,10 +36,7 @@
   --ok: #248a3d;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  --dot: rgba(0, 0, 0, 0.09);
-  /* Le balayage ÉCLAIRCIT en thème clair : il fait donc monter le contraste du
-     texte au lieu de le baisser. */
-  --sweep: rgba(255, 255, 255, 0.6);
+  --dot: rgba(0, 0, 0, 0.11);
   --lift: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.14);
 
   /* --- Typo : celle du système. Sur ton Mac et ton iPhone c'est SF Pro. --- */
@@ -89,8 +86,7 @@
     --ok: #30d158;
     --tile-presta: #1e8e3e;
     --tile-status: #0f8b9e;
-    --dot: rgba(255, 255, 255, 0.1);
-    --sweep: rgba(255, 255, 255, 0.035);
+    --dot: rgba(255, 255, 255, 0.13);
     --lift: none;
   }
 }
@@ -114,8 +110,7 @@
   --ok: #30d158;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  --dot: rgba(255, 255, 255, 0.1);
-  --sweep: rgba(255, 255, 255, 0.035);
+  --dot: rgba(255, 255, 255, 0.13);
   --lift: none;
 }
 
@@ -143,7 +138,7 @@ body {
 }
 
 /* ============================================================
-   Fond animé — une trame de points, traversée par un balayage
+   Fond animé — deux trames de même pas, décalées et respirantes
    ============================================================ */
 
 .bg {
@@ -157,41 +152,32 @@ body {
 .bg__dots {
   position: absolute;
   /* Déborde : la dérive ne doit jamais découvrir un bord vide. */
-  inset: -60px;
-  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
-  /* Un seul pas de trame. Deux pas différents superposés faisaient du moiré,
-     ce qui se lit comme de la salissure et pas comme une texture. */
-  background-size: 28px 28px;
-  /* Fondu long vers les bords, pour qu'aucun contour d'ellipse ne se devine. */
-  -webkit-mask-image: radial-gradient(ellipse 120% 95% at 50% 30%, #000 5%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
-  mask-image: radial-gradient(ellipse 120% 95% at 50% 30%, #000 5%, rgba(0, 0, 0, 0.5) 48%, transparent 92%);
+  inset: -40px;
+  /* Le point est large et net : la contrainte de contraste porte sur l'alpha au
+     pixel, pas sur la surface couverte. Grossir le point le rend visible sans
+     rien coûter au texte qui passe dessus. */
+  background-image: radial-gradient(circle at 2px 2px, var(--dot) 1.4px, transparent 2.1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 125% 100% at 50% 30%, #000 18%, rgba(0, 0, 0, 0.6) 55%, transparent 95%);
+  mask-image: radial-gradient(ellipse 125% 100% at 50% 30%, #000 18%, rgba(0, 0, 0, 0.6) 55%, transparent 95%);
   /* Le déplacement vaut exactement une case : la boucle est invisible. */
-  animation: dots-drift 26s linear infinite;
+  animation: dots-drift 20s linear infinite;
   will-change: transform;
 }
 
-/* Balayage lumineux qui traverse la trame, puis laisse respirer. */
-.bg__sweep {
-  position: absolute;
-  top: -60%;
-  left: -75%;
-  width: 85%;
-  height: 220%;
-  background: linear-gradient(90deg, transparent, var(--sweep), transparent);
-  filter: blur(30px);
-  opacity: 0;
-  animation: sweep 16s var(--ease) infinite;
+/* Seconde trame, MÊME pas, décalée d'un demi-pas : elle s'intercale au lieu
+   d'interférer, donc aucun moiré. Elle respire, ce qui densifie puis éclaircit
+   le champ — c'est ce qui se voit bouger, sans toucher au fond. */
+.bg__dots--offset {
+  background-position: 12px 12px;
+  animation: dots-drift-back 29s linear infinite,
+    dots-breathe 8s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
-@keyframes dots-drift { to { transform: translate3d(28px, 28px, 0); } }
-
-@keyframes sweep {
-  0%        { transform: rotate(18deg) translate3d(0, 0, 0); opacity: 0; }
-  8%        { opacity: 1; }
-  46%       { opacity: 1; }
-  56%, 100% { transform: rotate(18deg) translate3d(285%, 0, 0); opacity: 0; }
-}
+@keyframes dots-drift      { to { transform: translate3d(24px, 24px, 0); } }
+@keyframes dots-drift-back { to { transform: translate3d(-24px, 24px, 0); } }
+@keyframes dots-breathe    { 0%, 100% { opacity: 0.12; } 50% { opacity: 1; } }
 
 /* ============================================================
    Utilitaires

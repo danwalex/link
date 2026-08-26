@@ -76,26 +76,23 @@ paraît native sur chaque plateforme et il n'y a rien à télécharger.
 
 ## Fond animé
 
-Une seule trame de points (pas de 28 px) qui dérive en diagonale sur 26 s, plus
-un balayage lumineux qui la traverse toutes les 16 s puis laisse respirer. Le
-déplacement vaut exactement une case, donc la boucle est invisible.
+Deux trames de points de **même pas** (24 px), décalées d'un demi-pas, qui
+dérivent en sens opposés ; la seconde respire en opacité, ce qui densifie puis
+éclaircit le champ. Même pas = pas de moiré, et un demi-pas d'écart = les points
+s'intercalent au lieu de se superposer.
 
-Il y avait auparavant deux trames de pas différents (26 et 38 px) superposées :
-ça produisait du moiré, qui se lit comme de la salissure et pas comme une
-texture. Une seule trame, un seul pas.
+**La luminance du fond ne change jamais.** C'est la contrainte structurante :
+dès qu'un voile ou un balayage passe sur le fond, il passe aussi sous le petit
+texte et sous les cartes. Mesuré, un balayage à 10 % faisait tomber la méta 13 px
+à 3,56:1 une fois cumulé avec un point, et noyait la carte à 1,11:1 en sombre.
+Seule la trame vit ; le fond reste fixe.
 
-C'est volontairement une **texture** et pas un voile coloré. Mesuré : un voile
-même à 3 % faisait passer la méta 13 px sous 4,5:1 en clair, et en sombre il
-ramenait l'écart carte/fond de 1,18:1 à 1,05:1 — les cartes disparaissaient.
-
-Les points sont sombres en clair et clairs en sombre, à une opacité qui les rend
-réellement visibles (1,22:1 et 1,31:1 par rapport au fond). C'est ce qui a imposé
-de descendre les gris du thème clair : avec `#6e6e73`, une lettre tombant sur un
-point tombait à 3,88:1. Avec `#5d5e63`, elle tient 4,86:1.
-
-Le balayage **éclaircit** dans les deux thèmes. En clair ça fait monter le
-contraste du texte ; en sombre il est dosé à 3,5 %, vérifié y compris cumulé
-avec un point de trame.
+Le point est **large** (1,4 px plein, 2,1 px avec le fondu) plutôt que fort en
+opacité : la contrainte de contraste porte sur l'alpha au pixel, pas sur la
+surface couverte. Grossir le point le rend visible sans rien coûter au texte qui
+passe dessus. Les deux trames ne peuvent pas se superposer — 17 px entre centres
+voisins pour 2,1 px de rayon — donc le pire cas reste un point seul : 4,63:1 en
+clair, 4,67:1 en sombre.
 
 ## Animations
 
