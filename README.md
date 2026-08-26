@@ -7,9 +7,14 @@ Listes groupées façon Réglages iOS : surfaces plates, séparateurs d'un pixel
 typographie du système. Clair et sombre suivent le réglage de l'appareil. Aucune
 ressource externe, aucune police à télécharger, aucun tracker.
 
-Deux sections : **Réseaux** (Twitch, X, Instagram, TikTok, GitHub) et **Contact**
-(prestations sur `presta@danwalex.com`, contact général sur `contact@danwalex.com`).
-La disponibilité pour des prestations est annoncée par une pastille dans l'en-tête.
+Trois sections : **Réseaux** (Twitch, X, Instagram, TikTok, GitHub), **Contact**
+(prestations sur `presta@danwalex.com`, contact général sur `contact@danwalex.com`)
+et **Infra** (page de statut). La disponibilité pour des prestations est annoncée
+par une pastille à onde dans l'en-tête.
+
+> Le lien de statut pointe sur `uptime.danwalex.com` : **`status.danwalex.com` ne
+> résout pas** (NXDOMAIN). Quand le hostname existera, il n'y a que le `href` de
+> la ligne à changer dans `index.html`.
 
 ## Structure
 
@@ -55,6 +60,21 @@ déclarées une seule fois en haut de `index.html` dans le `<svg class="sprite">
 Pas de police embarquée : la pile commence par `-apple-system`, donc **SF Pro**
 sur Mac et iPhone, Segoe UI Variable sur Windows, Roboto sur Android. La page
 paraît native sur chaque plateforme et il n'y a rien à télécharger.
+
+## Fond animé
+
+Deux trames de points dérivent en continu à des vitesses et des tailles de maille
+différentes (26 px / 20 s et 38 px / 31 s), la seconde respirant en opacité. Le
+déplacement vaut exactement une maille, donc la boucle est invisible.
+
+C'est volontairement une **texture** et pas un voile coloré : un dégradé de fond
+ferait bouger la luminance sous le texte. Mesuré, un voile même à 3 % faisait
+passer la méta 13 px sous 4,5:1 en thème clair, et en sombre il ramenait l'écart
+carte/fond de 1,18:1 à 1,05:1 — les cartes disparaissaient.
+
+Les points sont **blancs dans les deux thèmes**. En clair, des points sombres
+assombrissaient le fond sous le texte (4,14:1) ; en éclaircissant, le contraste
+monte à 5,03:1 au lieu de baisser.
 
 ## Animations
 

@@ -24,10 +24,15 @@
   --tile-ink: #ffffff;
   --avatar: #e8e8ed;
   /* En clair c'est l'ombre (--lift) qui détache la carte, le liseré ne fait
-     que la border net ; en sombre il n'y a pas d'ombre et le liseré prend le relais. */
+     que la souligner ; en sombre il n'y a pas d'ombre et le liseré prend le relais. */
   --card-border: rgba(0, 0, 0, 0.07);
   --ok: #248a3d;
   --tile-presta: #1e8e3e;
+  --tile-status: #0f8b9e;
+  /* Points BLANCS en thème clair : un point sombre assombrit le fond sous le
+     texte et la méta 13 px tombait à 4,14:1. En éclaircissant, le contraste
+     monte (5,07:1) au lieu de baisser. */
+  --dot: rgba(255, 255, 255, 0.9);
   --lift: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.14);
 
   /* --- Typo : celle du système. Sur ton Mac et ton iPhone c'est SF Pro. --- */
@@ -74,6 +79,8 @@
     --card-border: rgba(255, 255, 255, 0.09);
     --ok: #30d158;
     --tile-presta: #1e8e3e;
+    --tile-status: #0f8b9e;
+    --dot: rgba(255, 255, 255, 0.07);
     --lift: none;
   }
 }
@@ -94,6 +101,8 @@
   --card-border: rgba(255, 255, 255, 0.09);
   --ok: #30d158;
   --tile-presta: #1e8e3e;
+  --tile-status: #0f8b9e;
+  --dot: rgba(255, 255, 255, 0.07);
   --lift: none;
 }
 
@@ -119,6 +128,42 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* ============================================================
+   Fond animé — deux trames de points qui dérivent
+   ============================================================ */
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg__grid {
+  position: absolute;
+  /* Déborde : la dérive ne doit jamais découvrir un bord vide. */
+  inset: -60px;
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size: 26px 26px;
+  /* La trame s'efface vers les bords pour ne pas cadrer la page. */
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 12%, transparent 82%);
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 28%, #000 12%, transparent 82%);
+  /* Le déplacement vaut exactement une case : la boucle est invisible. */
+  animation: grid-drift 20s linear infinite;
+  will-change: transform;
+}
+
+.bg__grid--slow {
+  background-size: 38px 38px;
+  animation: grid-drift-slow 31s linear infinite,
+    grid-breathe 14s ease-in-out infinite;
+}
+
+@keyframes grid-drift      { to { transform: translate3d(26px, 26px, 0); } }
+@keyframes grid-drift-slow { to { transform: translate3d(-38px, 38px, 0); } }
+@keyframes grid-breathe    { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.85; } }
 
 /* ============================================================
    Utilitaires
@@ -158,6 +203,8 @@ body {
    ============================================================ */
 
 .page {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 420px;
 }
@@ -236,12 +283,28 @@ body {
   animation: rise 560ms var(--spring) 265ms both;
 }
 
-.status::before {
-  content: "";
+.status__dot {
+  position: relative;
+  flex: 0 0 auto;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--ok);
+}
+
+/* Onde : signale que la dispo est un état, pas une décoration. */
+.status__dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--ok);
+  animation: ping 2.8s var(--ease) infinite;
+}
+
+@keyframes ping {
+  0%        { opacity: 0.7; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.6); }
 }
 
 /* ============================================================
@@ -259,8 +322,9 @@ body {
   animation: rise 560ms var(--spring) both;
 }
 
-#reseaux { animation-delay: 305ms; }
-#contact { animation-delay: 560ms; }
+#reseaux { animation-delay: 300ms; }
+#contact { animation-delay: 520ms; }
+#infra   { animation-delay: 650ms; }
 
 /* ============================================================
    Liste groupée
@@ -299,18 +363,21 @@ body {
 
 /* Deux sections : chaque groupe a sa propre base, sinon les lignes du second
    démarreraient en même temps que celles du premier. */
-.group--reseaux { animation-delay: 330ms; }
-.group--contact { animation-delay: 585ms; }
+.group--reseaux { animation-delay: 320ms; }
+.group--contact { animation-delay: 540ms; }
+.group--infra   { animation-delay: 670ms; }
 
-.group--reseaux li:nth-child(1) .row { animation-delay: 390ms; }
-.group--reseaux li:nth-child(2) .row { animation-delay: 435ms; }
-.group--reseaux li:nth-child(3) .row { animation-delay: 480ms; }
-.group--reseaux li:nth-child(4) .row { animation-delay: 525ms; }
-.group--reseaux li:nth-child(5) .row { animation-delay: 570ms; }
-.group--reseaux li:nth-child(6) .row { animation-delay: 615ms; }
+.group--reseaux li:nth-child(1) .row { animation-delay: 370ms; }
+.group--reseaux li:nth-child(2) .row { animation-delay: 410ms; }
+.group--reseaux li:nth-child(3) .row { animation-delay: 450ms; }
+.group--reseaux li:nth-child(4) .row { animation-delay: 490ms; }
+.group--reseaux li:nth-child(5) .row { animation-delay: 530ms; }
+.group--reseaux li:nth-child(6) .row { animation-delay: 570ms; }
 
-.group--contact li:nth-child(1) .row { animation-delay: 640ms; }
-.group--contact li:nth-child(2) .row { animation-delay: 685ms; }
+.group--contact li:nth-child(1) .row { animation-delay: 585ms; }
+.group--contact li:nth-child(2) .row { animation-delay: 625ms; }
+
+.group--infra li:nth-child(1) .row { animation-delay: 710ms; }
 
 /* Séparateur en retrait, aligné sur le libellé — comme dans Réglages */
 .group li + li .row::before {
@@ -336,6 +403,7 @@ body {
   border-radius: 8px;
   background-color: var(--tile, var(--accent));
   color: var(--tile-fg, #ffffff);
+  transition: transform var(--fast) var(--ease);
 }
 
 .row__label {
@@ -364,6 +432,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .row:hover { background-color: var(--fill-hover); }
   .row:hover .row__chevron { transform: translateX(2px); }
+  .row:hover .row__tile { transform: scale(1.06); }
 }
 
 .row:active { background-color: var(--fill-press); }
@@ -384,6 +453,7 @@ body {
 .row--github    { --tile: var(--tile-neutral); --tile-fg: var(--tile-ink); }
 .row--mail      { --tile: var(--accent); }
 .row--presta    { --tile: var(--tile-presta); }
+.row--status    { --tile: var(--tile-status); }
 
 .row--instagram .row__tile {
   background-image: linear-gradient(135deg, #f9ce34, #ee2a7b 55%, #6228d7);
@@ -397,7 +467,7 @@ body {
   margin-top: 24px;
   display: flex;
   justify-content: center;
-  animation: rise 560ms var(--spring) 740ms both;
+  animation: rise 560ms var(--spring) 760ms both;
 }
 
 .button {
@@ -441,7 +511,7 @@ body {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   text-align: center;
-  animation: rise 560ms var(--spring) 795ms both;
+  animation: rise 560ms var(--spring) 810ms both;
 }
 
 /* ============================================================
