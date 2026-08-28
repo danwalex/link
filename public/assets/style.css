@@ -36,7 +36,11 @@
   --ok: #248a3d;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  --dot: rgba(0, 0, 0, 0.11);
+  /* Encre du fond et PLAFOND d'opacité de la couche. Le filtre produit du noir
+     ou du blanc pur ; c'est cette opacité qui borne ce que la page reçoit, donc
+     le pire cas de contraste est garanti quoi qu'il arrive dans le filtre. */
+  --field-ink: #000000;
+  --field-opacity: 0.11;
   --lift: 0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px -14px rgba(0, 0, 0, 0.14);
 
   /* --- Typo : celle du système. Sur ton Mac et ton iPhone c'est SF Pro. --- */
@@ -86,7 +90,8 @@
     --ok: #30d158;
     --tile-presta: #1e8e3e;
     --tile-status: #0f8b9e;
-    --dot: rgba(255, 255, 255, 0.13);
+    --field-ink: #ffffff;
+    --field-opacity: 0.13;
     --lift: none;
   }
 }
@@ -110,7 +115,8 @@
   --ok: #30d158;
   --tile-presta: #1e8e3e;
   --tile-status: #0f8b9e;
-  --dot: rgba(255, 255, 255, 0.13);
+  --field-ink: #ffffff;
+  --field-opacity: 0.13;
   --lift: none;
 }
 
@@ -138,7 +144,7 @@ body {
 }
 
 /* ============================================================
-   Fond animé — deux trames de même pas, décalées et respirantes
+   Fond animé — metaballs : des formes qui dérivent et fusionnent
    ============================================================ */
 
 .bg {
@@ -149,35 +155,63 @@ body {
   pointer-events: none;
 }
 
-.bg__dots {
+/* Metaballs : quatre formes dérivent ; le flou les fait déborder l'une sur
+   l'autre, le contraste reseuille le résultat, donc elles FUSIONNENT en se
+   rapprochant puis se séparent. C'est ce qui rend le mouvement organique — il
+   n'y a ni maille, ni motif, ni boucle perceptible. */
+.bg__goo {
   position: absolute;
-  /* Déborde : la dérive ne doit jamais découvrir un bord vide. */
-  inset: -40px;
-  /* Le point est large et net : la contrainte de contraste porte sur l'alpha au
-     pixel, pas sur la surface couverte. Grossir le point le rend visible sans
-     rien coûter au texte qui passe dessus. */
-  background-image: radial-gradient(circle at 2px 2px, var(--dot) 1.4px, transparent 2.1px);
-  background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(ellipse 125% 100% at 50% 30%, #000 18%, rgba(0, 0, 0, 0.6) 55%, transparent 95%);
-  mask-image: radial-gradient(ellipse 125% 100% at 50% 30%, #000 18%, rgba(0, 0, 0, 0.6) 55%, transparent 95%);
-  /* Le déplacement vaut exactement une case : la boucle est invisible. */
-  animation: dots-drift 20s linear infinite;
+  inset: -12%;
+  background: var(--ground);
+  filter: blur(34px) contrast(22);
+  opacity: var(--field-opacity);
+  -webkit-mask-image: radial-gradient(ellipse 115% 95% at 50% 28%, #000 25%, transparent 92%);
+  mask-image: radial-gradient(ellipse 115% 95% at 50% 28%, #000 25%, transparent 92%);
+}
+
+.bg__ball {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--field-ink);
   will-change: transform;
 }
 
-/* Seconde trame, MÊME pas, décalée d'un demi-pas : elle s'intercale au lieu
-   d'interférer, donc aucun moiré. Elle respire, ce qui densifie puis éclaircit
-   le champ — c'est ce qui se voit bouger, sans toucher au fond. */
-.bg__dots--offset {
-  background-position: 12px 12px;
-  animation: dots-drift-back 29s linear infinite,
-    dots-breathe 8s ease-in-out infinite;
-  will-change: transform, opacity;
+.bg__ball--1 {
+  top: 2%;
+  left: 6%;
+  width: 44vmin;
+  height: 44vmin;
+  animation: goo-1 23s ease-in-out infinite alternate;
 }
 
-@keyframes dots-drift      { to { transform: translate3d(24px, 24px, 0); } }
-@keyframes dots-drift-back { to { transform: translate3d(-24px, 24px, 0); } }
-@keyframes dots-breathe    { 0%, 100% { opacity: 0.12; } 50% { opacity: 1; } }
+.bg__ball--2 {
+  top: 12%;
+  right: 2%;
+  width: 38vmin;
+  height: 38vmin;
+  animation: goo-2 31s ease-in-out infinite alternate;
+}
+
+.bg__ball--3 {
+  bottom: 6%;
+  left: 18%;
+  width: 50vmin;
+  height: 50vmin;
+  animation: goo-3 27s ease-in-out infinite alternate;
+}
+
+.bg__ball--4 {
+  bottom: 18%;
+  right: 14%;
+  width: 32vmin;
+  height: 32vmin;
+  animation: goo-4 19s ease-in-out infinite alternate;
+}
+
+@keyframes goo-1 { to { transform: translate3d(22vmin, 16vmin, 0) scale(1.18); } }
+@keyframes goo-2 { to { transform: translate3d(-26vmin, 22vmin, 0) scale(0.82); } }
+@keyframes goo-3 { to { transform: translate3d(18vmin, -20vmin, 0) scale(1.12); } }
+@keyframes goo-4 { to { transform: translate3d(-16vmin, -14vmin, 0) scale(1.25); } }
 
 /* ============================================================
    Utilitaires
@@ -235,29 +269,87 @@ body {
 }
 
 .avatar {
+  position: relative;
   width: 84px;
   height: 84px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: var(--avatar);
+  animation: pop 640ms var(--spring) both;
+}
+
+/* Anneau tracé au bruit : chaque point du cercle est déplacé par un bruit
+   octavé qui dérive, donc le contour ondule sans jamais se répéter. Dessiné
+   hors du disque, il ne passe sous aucun texte. */
+.avatar__ring {
+  position: absolute;
+  /* Écart calculé pour que l'anneau ne touche jamais le disque, même à
+     l'amplitude maximale du bruit : sinon il passerait sur un fond plus clair
+     et perdrait son contraste. */
+  inset: -22px;
+  width: calc(100% + 44px);
+  height: calc(100% + 44px);
+  pointer-events: none;
+}
+
+.avatar__mark {
+  position: relative;
+  z-index: 1;
   color: var(--text);
   font-family: var(--font-display);
   font-size: 37px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.045em;
-  animation: pop 640ms var(--spring) both;
 }
 
 .hero__name {
   margin-top: 20px;
+  display: flex;
+  justify-content: center;
   font-family: var(--font-display);
   font-size: clamp(32px, 8.5vw, 40px);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.028em;
-  animation: rise 560ms var(--spring) 60ms both;
+}
+
+/* Chaque lettre monte derrière son propre masque. Le décalage n'est PAS posé
+   sur l'état de base : sans lui, mouvement réduit laisserait les lettres
+   cachées hors de leur masque. Il ne vit que dans la keyframe. */
+.glyph {
+  display: inline-block;
+  overflow: hidden;
+  /* Marge symétrique : le masque ne doit rogner ni les hampes ni les jambages,
+     et ne doit pas décaler l'alignement des lettres entre elles. */
+  padding: 0.09em 0;
+  margin: -0.09em 0;
+}
+
+.glyph i {
+  display: inline-block;
+  font-style: normal;
+  /* Flou vertical résorbé par le filtre SVG pendant la montée. Retiré tout à
+     fait une fois l'animation finie, pour un rendu de texte parfaitement net. */
+  filter: url("#rise-blur");
+  animation: glyph-in 820ms var(--spring) both;
+}
+
+.hero__name.is-settled .glyph i { filter: none; }
+
+.glyph:nth-child(1) i { animation-delay: 60ms; }
+.glyph:nth-child(2) i { animation-delay: 100ms; }
+.glyph:nth-child(3) i { animation-delay: 140ms; }
+.glyph:nth-child(4) i { animation-delay: 180ms; }
+.glyph:nth-child(5) i { animation-delay: 220ms; }
+.glyph:nth-child(6) i { animation-delay: 260ms; }
+.glyph:nth-child(7) i { animation-delay: 300ms; }
+.glyph:nth-child(8) i { animation-delay: 340ms; }
+
+@keyframes glyph-in {
+  from { transform: translateY(110%); }
+  to   { transform: none; }
 }
 
 .hero__handle {
@@ -642,6 +734,12 @@ a.row:focus-visible {
    Écrans plus larges
    ============================================================ */
 
+/* Le flou du filtre goo est le poste le plus lourd : on l'allège sur petit
+   écran, où la surface à recomposer est aussi la moins large. */
+@media (max-width: 600px) {
+  .bg__goo { filter: blur(24px) contrast(18); }
+}
+
 @media (min-width: 600px) {
   .page { max-width: 440px; }
   .avatar { width: 92px; height: 92px; font-size: 40px; }
@@ -661,4 +759,5 @@ a.row:focus-visible {
   a.row:hover .row__chevron,
   a.row:hover .row__tile,
   .button:active { transform: none; }
+  .glyph i { filter: none; }
 }

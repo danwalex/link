@@ -76,25 +76,44 @@ paraît native sur chaque plateforme et il n'y a rien à télécharger.
 
 ## Fond animé
 
-Deux trames de points de **même pas** (24 px), décalées d'un demi-pas, qui
-dérivent en sens opposés ; la seconde respire en opacité, ce qui densifie puis
-éclaircit le champ. Même pas = pas de moiré, et un demi-pas d'écart = les points
-s'intercalent au lieu de se superposer.
+Quatre formes dérivent et **fusionnent** quand elles se rapprochent : le principe
+des metaballs, obtenu en CSS avec un flou suivi d'un contraste poussé
+(`filter: blur() contrast()`), sans WebGL ni librairie. C'est organique parce que
+continu et sans maille — les versions précédentes en trames de points restaient
+des réseaux réguliers, mécaniques par construction.
 
-**La luminance du fond ne change jamais.** C'est la contrainte structurante :
-dès qu'un voile ou un balayage passe sur le fond, il passe aussi sous le petit
-texte et sous les cartes. Mesuré, un balayage à 10 % faisait tomber la méta 13 px
-à 3,56:1 une fois cumulé avec un point, et noyait la carte à 1,11:1 en sombre.
-Seule la trame vit ; le fond reste fixe.
+**Le contraste est borné par construction** : le filtre produit du noir ou du
+blanc pur, et c'est l'`opacity` de la couche (`--field-opacity`) qui plafonne ce
+que la page reçoit. Quoi qu'il se passe dans le filtre, le pire cas — la méta
+13 px posée sur une forme — vaut 4,63:1 en clair et 4,67:1 en sombre.
 
-Le point est **large** (1,4 px plein, 2,1 px avec le fondu) plutôt que fort en
-opacité : la contrainte de contraste porte sur l'alpha au pixel, pas sur la
-surface couverte. Grossir le point le rend visible sans rien coûter au texte qui
-passe dessus. Les deux trames ne peuvent pas se superposer — 17 px entre centres
-voisins pour 2,1 px de rayon — donc le pire cas reste un point seul : 4,63:1 en
-clair, 4,67:1 en sombre.
+Effet de bord agréable : quand une forme passe derrière une carte, la carte se
+détache **mieux** (1,23:1 contre 1,18:1 en sombre), la forme poussant le fond à
+l'opposé du ton de la carte.
 
 ## Animations
+
+Le nom se révèle **lettre par lettre**, chacune montant derrière son propre
+masque, avec un flou gaussien **vertical uniquement** qui se résorbe pendant la
+montée : les bords horizontaux des lettres restent nets, ce qu'un `blur()` CSS
+isotrope ne sait pas faire. Le filtre est retiré à la fin de l'animation, pour
+que le texte redevienne parfaitement net.
+
+L'avatar porte un **anneau tracé au bruit** : chaque point du cercle est déplacé
+par un bruit octavé échantillonné *sur* un cercle, donc naturellement périodique
+— le contour se referme toujours proprement tout en ondulant sans se répéter.
+L'écart au disque est calculé pour qu'il ne le touche jamais, même à l'amplitude
+maximale du bruit.
+
+Ces deux techniques sont reprises de démos Codrops (flou directionnel sur du
+texte en mouvement, contour déplacé par bruit octavé) et réécrites ici : axe
+vertical au lieu d'horizontal, cercle au lieu de rectangle arrondi.
+
+L'entrée du reste de la page est une cascade sur un vrai **ressort amorti**
+(ζ = 0,78, 26 points via `linear()`), pas une Bézier qui l'imite.
+
+`prefers-reduced-motion: reduce` coupe tout : animations, filtre de flou, et
+l'anneau se fige sur une seule image.
 
 L'entrée est une cascade : monogramme, nom, handle, bio, méta, liste, bouton,
 pied. La courbe `--spring` n'est pas une approximation de Bézier mais un vrai
